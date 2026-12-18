@@ -1,0 +1,39 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker
+docker-compose.override.yml
+
+# Dependencies
+vendor/
+node_modules/
+
+# Build / cache
+var/cache/
+var/log/
+var/sessions/
+build/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.phpunit.result.cache
+coverage/
+
+# Symfony
+public/bundles/
+var/
+
+# Composer
+composer.phar
