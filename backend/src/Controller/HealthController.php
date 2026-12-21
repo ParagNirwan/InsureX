@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 class HealthController extends AbstractController
 {
     #[Route('/health', name: 'app_health', methods: ['GET'])]
-    public function app_health(): JsonResponse
+    public function healthCheck(): JsonResponse
     {
         return $this->json(['status' => 'ok']);
     }

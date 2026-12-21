@@ -1,0 +1,25 @@
+{
+  "name": "insurex",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ParagNirwan/InsureX.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ParagNirwan/InsureX/issues"
+  },
+  "homepage": "https://github.com/ParagNirwan/InsureX#readme",
+  "devDependencies": {
+    "@prettier/plugin-php": "^0.26.0",
+    "prettier": "^3.10.3"
+  }
+}
