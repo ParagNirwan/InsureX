@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "name": "Allianz",
+      "tariffs": [
+        { "name": "  basis ", "basePrice": 31900, "deductible": 0 },
+        { "name": "komfort", "basePrice": 34900, "deductible": 300 },
+        { "name": "premium ", "basePrice": 42900, "deductible": 150 }
+      ]
+    },
+    {
+      "name": "HUK",
+      "tariffs": [
+        { "name": "classic", "basePrice": 24900, "deductible": 500 },
+        { "name": " plus", "basePrice": 28900, "deductible": 300 },
+        { "name": "spar", "basePrice": 19900, "deductible": 1000 }
+      ]
+    },
+    {
+      "name": "DEVK",
+      "tariffs": [
+        { "name": "aktiv", "basePrice": 22900, "deductible": 500 },
+        { "name": "  komfort", "basePrice": 27900, "deductible": 150 },
+        { "name": "  diskomfort", "basePrice": 37900, "deductible": 300 }
+      ]
+    }
+  ]
+}
