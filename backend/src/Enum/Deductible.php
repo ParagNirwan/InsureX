@@ -19,4 +19,14 @@ enum Deductible: int
             Deductible::Max => $this->value . ' €',
         };
     }
+    public function discount(): float
+    {
+        return match ($this) {
+            Deductible::Zero => 0.0,
+            Deductible::Min => 0.05,
+            Deductible::LowerMid => 0.1,
+            Deductible::UpperMid => 0.2,
+            Deductible::Max => 0.25,
+        };
+    }
 }
