@@ -146,6 +146,45 @@ public function create(#[MapRequestPayload] QuoteRequest $quoteDTO): JsonRespons
 
 2nd argument of `findBy` = ORDER BY.
 
+### Custom query with QueryBuilder
+
+Use it when `findBy` is not enough: a join, or a filter that is optional.
+
+```php
+// QuoteResultRepository
+public function findByQuoteSortedByPrice(Quote $quote, ?Deductible $deductible): array
+{
+    $qb = $this->createQueryBuilder('qr')          // FROM quote_result qr
+        ->join('qr.tariff', 't')                    // JOIN tariff t (via the relation, no ON)
+        ->andWhere('qr.quote = :quote')             // WHERE qr.quote_id = ...
+        ->setParameter('quote', $quote)             // fills :quote (entity -> its id)
+        ->orderBy('qr.price', 'ASC');               // ORDER BY qr.price ASC
+
+    if ($deductible !== null) {                     // optional filter
+        $qb->andWhere('t.deductible = :deductible');
+        $qb->setParameter('deductible', $deductible); // enum -> its value
+    }
+
+    return $qb->getQuery()->getResult();            // runs the query, returns QuoteResult[]
+}
+```
+
+Rules:
+- `'qr'` and `'t'` are **aliases**. `createQueryBuilder('qr')` creates `qr` for the repository's entity. `join('qr.tariff', 't')` creates `t`.
+- Everything inside `join`, `andWhere` and `orderBy` is a **string** (DQL), with no spaces in `qr.price`.
+- Placeholder = `:name` (colon, no space). Every placeholder needs one `setParameter('name', $value)`.
+- Never concatenate values into the string (SQL injection). Always use `setParameter`.
+- Use `andWhere`, not `where`: `where()` removes the conditions added before it.
+- With an `if` in the middle, store the builder in `$qb`, then `return $qb->getQuery()->getResult()`.
+- Nothing runs until `getQuery()->getResult()`.
+
+### Query parameter into an enum
+
+```php
+#[MapQueryParameter] ?Deductible $deductible = null,   // last in the argument list
+```
+`?deductible=500` -> `Deductible::UpperMid`. Missing -> `null`. Invalid (`?deductible=123`) -> 404.
+
 ## Mapping entities -> JSON (uses **getters**)
 
 Without pipe:
@@ -187,5 +226,12 @@ curl -X POST http://localhost:8000/api/quotes \
 
 curl -i ...      # -i also shows the status code + headers (check for 422)
 ```
+
+In PowerShell 7: use `curl.exe` and plain quotes inside single quotes, with no `\"`:
+```powershell
+curl.exe -X POST "http://localhost:8000/api/quotes?deductible=500" -H "Content-Type: application/json" -d '{"carBrand":"VW","carYear":2010,"driverAge":22,"postcode":"10115","deductible":500}'
+```
+
+An HTML error page: the real message is in the first line, `<!-- ... (500 Internal Server Error) -->`.
 
 Without `Content-Type: application/json`, `#[MapRequestPayload]` cannot read the body and the request fails (415 Unsupported Media Type).
