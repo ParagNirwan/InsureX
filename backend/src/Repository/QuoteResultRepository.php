@@ -13,6 +13,7 @@ use App\Enum\Deductible;
  */
 class QuoteResultRepository extends ServiceEntityRepository
 {
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, QuoteResult::class);
@@ -43,6 +44,7 @@ class QuoteResultRepository extends ServiceEntityRepository
     //        ;
     //    }
 
+    /** @return QuoteResult[] */
     public function findByQuoteSortedByPrice(
         Quote $quote,
         ?Deductible $deductible,
