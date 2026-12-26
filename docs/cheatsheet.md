@@ -235,3 +235,195 @@ curl.exe -X POST "http://localhost:8000/api/quotes?deductible=500" -H "Content-T
 An HTML error page: the real message is in the first line, `<!-- ... (500 Internal Server Error) -->`.
 
 Without `Content-Type: application/json`, `#[MapRequestPayload]` cannot read the body and the request fails (415 Unsupported Media Type).
+
+## Composer
+
+| Command | What it does |
+|---|---|
+| `composer require x` | adds package x to `composer.json` and installs it |
+| `composer require --dev x` | the same, under `require-dev` (tests, tools) |
+| `composer require --dev a b` | several packages in one command |
+| `composer install` | installs exactly what `composer.lock` lists (after `git clone`) |
+| `composer update` | updates packages to newer versions |
+
+`php bin/console ...` runs Symfony commands. It never installs packages.
+
+A recipe from **recipes-contrib** asks "Do you want to execute this recipe?" and waits. Answer `y`.
+
+## PHPUnit
+
+```bash
+composer require --dev symfony/test-pack       # once: PHPUnit + browser-kit
+php bin/phpunit                                # all tests
+php bin/phpunit tests/Controller               # one folder
+php bin/phpunit tests/Service/PriceCalculatorTest.php
+php bin/phpunit --filter testCreateQuoteWithInvalidAge
+php bin/phpunit --testdox                      # tests as readable sentences
+```
+
+- File: `tests/` mirrors `src/`. `src/Service/X.php` -> `tests/Service/XTest.php`, namespace `App\Tests\Service`.
+- The class name ends in `Test`. The method is `public`, starts with `test`, returns `void`.
+- `.` = pass, `F` = failure, `R` = risky (no assertion), `E` = error.
+
+### Unit test (no Symfony, no database)
+
+```php
+use PHPUnit\Framework\TestCase;
+
+final class PriceCalculatorTest extends TestCase
+{
+    public function testAppliesDeductibleDiscount(): void
+    {
+        // Arrange
+        $tariff = new Tariff();
+        $tariff->setBasePrice(400);
+        $tariff->setDeductible(Deductible::UpperMid);
+        $request = new QuoteRequest(carBrand: 'VW', carYear: (int) date('Y'), driverAge: 30, postcode: '10115', deductible: Deductible::UpperMid);
+
+        // Act
+        $price = (new PriceCalculator())->calculatePrice($request, $tariff);
+
+        // Assert
+        $this->assertSame(320.0, $price);   // expected first, actual second
+    }
+}
+```
+
+- `assertSame` = `===`: value **and** type. `320` (int) is not `320.0` (float).
+- `assertEquals` = `==`: `320` equals `320.0`.
+- Write the expected value as a number worked out by hand. Don't copy the formula from the code.
+- `date('Y')` returns a string. Cast it: `(int) date('Y')`.
+
+### Data provider (one test, many rows)
+
+```php
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/** @return array<string, array{int, int, float}> [driverAge, carAge, expectedPrice] */
+public static function priceCases(): array
+{
+    return [
+        'driver aged 24 is still young' => [24, 0, 336.0],
+        'driver aged 25 is not young'   => [25, 0, 320.0],
+    ];
+}
+
+#[DataProvider('priceCases')]
+public function testCalculatesPrice(int $driverAge, int $carAge, float $expected): void { ... }
+```
+
+- The provider is `public static`, so it cannot use `$this`.
+- PHPUnit runs the test once per row. Each row is a separate test, and the key is its name.
+- PHPUnit 12+ only accepts the attribute. The old `@dataProvider` comment no longer works.
+
+Which cases to test: not every combination. Test each rule **at its boundary** (age 24/25, car 10/11 years), with the other rules off, plus **one** row where the rules combine.
+
+### API test (real HTTP request through Symfony)
+
+```php
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class QuoteControllerTest extends WebTestCase
+{
+    public function testCreateQuoteWithInvalidAge(): void
+    {
+        $client = static::createClient();          // boots Symfony in the test env
+
+        $payload = ['carBrand' => 'VW', 'carYear' => 2015, 'driverAge' => 16, 'postcode' => '10115', 'deductible' => 500];
+        $client->request('POST', '/api/quotes', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($payload));
+
+        $this->assertResponseStatusCodeSame(422);
+    }
+}
+```
+
+`request()` arguments: `(method, url, formParams, files, serverHeaders, body)`. For JSON, argument 3 is `[]`, 5 is the header, 6 is `json_encode($payload)`.
+
+Useful assertions:
+```php
+$this->assertResponseIsSuccessful();                                 // 2xx
+$this->assertResponseStatusCodeSame(422);
+$this->assertResponseHeaderSame('content-type', 'application/json');
+$data = json_decode($client->getResponse()->getContent(), true);     // true -> array
+$this->assertNotEmpty($data);
+```
+
+- An API test sends **JSON**, the way React does. Don't build the DTO yourself.
+- Send enums as their number (`'deductible' => 500`), not `Deductible::UpperMid`.
+- `json_encode($payload)`, not `json_encode([$payload])`: the extra `[ ]` turns the object into a list.
+
+## Test database
+
+`WebTestCase` uses the **test** env. Doctrine adds `_test` to the database name (`when@test` in `doctrine.yaml`), so tests use `insurex_test`, never the dev database.
+
+```bash
+# once, as MySQL root (password: MYSQL_ROOT_PASSWORD in the root .env, not committed)
+docker compose exec database mysql -uroot -p                  # type the password at the prompt
+# with the password inline: -pPASSWORD, no space after -p
+GRANT ALL PRIVILEGES ON insurex_test.* TO 'insurex_user'@'%';
+
+# inside the php container
+php bin/console doctrine:database:create --env=test
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+php bin/console doctrine:fixtures:load --env=test --no-interaction
+php bin/console dbal:run-sql "SELECT COUNT(*) FROM tariff" --env=test
+```
+
+Order: database -> tables (migrate) -> data (fixtures) -> check.
+
+Which `DATABASE_URL` wins: real env var (docker-compose `environment:`) > `.env.test.local` > `.env.test` > `.env.local` > `.env`.
+
+## PHPStan
+
+```bash
+composer require --dev phpstan/phpstan phpstan/phpstan-doctrine phpstan/extension-installer
+vendor/bin/phpstan analyse            # reads phpstan.dist.neon
+```
+
+- It checks code **without running it**: types, possible `null`, unknown methods.
+- Levels 0 to 10. This project uses 6. Level 6 wants the content type of every `array`:
+  `/** @return QuoteResult[] */` above a method that returns `: array`.
+- Read the identifier (🪪) to know what kind of error it is.
+- `phpstan-doctrine` knows that Doctrine sets `$id`. `extension-installer` turns extensions on without config.
+- Entities from `make:entity` (`?string $name = null` for a NOT NULL column) need this in `phpstan.dist.neon`:
+  ```neon
+  parameters:
+      doctrine:
+          allowNullablePropertyForRequiredField: true
+  ```
+
+Docblock = a comment that starts with `/**` (two stars). PHP ignores it. PHPStan and the IDE read its `@` lines.
+
+## CORS
+
+The browser blocks a request from `localhost:5173` (React) to `localhost:8000` (API), because the port differs. The API must answer with `Access-Control-Allow-Origin`. For a POST with JSON, the browser first sends a **preflight** `OPTIONS` request.
+
+```bash
+composer require nelmio/cors-bundle
+```
+
+`config/packages/nelmio_cors.yaml`:
+```yaml
+nelmio_cors:
+    defaults:
+        origin_regex: true
+        allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
+        allow_headers: ['Content-Type', 'Authorization']
+        max_age: 3600
+    paths:
+        '^/api/':
+            allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+```
+
+`.env`: `CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'`
+
+`defaults` also apply to every path that matches no entry under `paths`. Put `allow_origin` under `'^/api/'` so that only the API sends CORS headers.
+
+Check with curl:
+```bash
+curl -i -H "Origin: http://localhost:5173" http://localhost:8000/api/tariffs
+# -> Access-Control-Allow-Origin: http://localhost:5173
+
+curl -i -X OPTIONS -H "Origin: http://localhost:5173" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: Content-Type" http://localhost:8000/api/quotes
+# -> Access-Control-Allow-Methods / -Headers / -Origin
+```
