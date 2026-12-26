@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Deductible, QuoteRequest,QuoteResponse } from '../types';
+import type { Deductible, QuoteRequest, QuoteResponse } from '../types';
 export function QuoteForm() {
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest>({
     carBrand: '',
@@ -109,7 +109,13 @@ export function QuoteForm() {
         {error && <p style={{ color: 'red' }}>{error}</p>}
       </form>
       <br />
-      {result !== null && <pre>{JSON.stringify(result, null, 2)}</pre>}
+      {result !== null && (
+        <ul>
+          {result.results.map((res) => (
+            <li key={res.id}>{res.provider}'s {res.name} @ {res.price/100}€. Deductible: {res.deductible}</li>
+          ))}
+        </ul>
+      )}
     </>
   );
 
@@ -132,13 +138,13 @@ export function QuoteForm() {
       const data = await response.json();
       if (response.ok) {
         setResult(data);
-        console.log(response.status, data);
+        
       } else {
         setError(data?.detail);
       }
     } catch (e) {
       setError('Server Not Reachable');
-      console.log(e);
+      
     } finally {
       setLoading(false);
     }
