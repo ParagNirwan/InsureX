@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import type { Deductible, QuoteRequest, QuoteResponse } from '../types';
+const eur = new Intl.NumberFormat('de-DE', {
+  style: 'currency',
+  currency: 'EUR',
+});
 export function QuoteForm() {
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest>({
     carBrand: '',
@@ -11,6 +15,7 @@ export function QuoteForm() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QuoteResponse | null>(null);
+
   return (
     <>
       {loading && (
@@ -112,7 +117,10 @@ export function QuoteForm() {
       {result !== null && (
         <ul>
           {result.results.map((res) => (
-            <li key={res.id}>{res.provider}'s {res.name} @ {res.price/100}€. Deductible: {res.deductible}</li>
+            <li key={res.id}>
+              {res.provider}'s {res.name} @ {eur.format(res.price / 100)}.
+              Deductible: {eur.format(res.deductible)}
+            </li>
           ))}
         </ul>
       )}
@@ -138,13 +146,11 @@ export function QuoteForm() {
       const data = await response.json();
       if (response.ok) {
         setResult(data);
-        
       } else {
         setError(data?.detail);
       }
-    } catch (e) {
+    } catch {
       setError('Server Not Reachable');
-      
     } finally {
       setLoading(false);
     }
