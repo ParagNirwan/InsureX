@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Deductible, QuoteRequest } from '../types';
+import type { Deductible, QuoteRequest,QuoteResponse } from '../types';
 export function QuoteForm() {
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest>({
     carBrand: '',
@@ -10,7 +10,7 @@ export function QuoteForm() {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<unknown>(null);
+  const [result, setResult] = useState<QuoteResponse | null>(null);
   return (
     <>
       {loading && (

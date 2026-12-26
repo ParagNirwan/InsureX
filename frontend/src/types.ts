@@ -8,6 +8,19 @@ export interface QuoteRequest{
 
 export type Deductible = 0|150|300|500|1000;
 
+export interface QuoteResult {
+    "id":number,
+    "name":string,
+    "provider":string,
+    "basePrice":number,
+    "deductible" : Deductible,
+    "price":number
+}
+
+export interface QuoteResponse{
+    "quoteId":number,
+    "results":QuoteResult[]
+}
 
 /*
 {
