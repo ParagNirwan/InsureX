@@ -4,16 +4,18 @@ services:
     container_name: insurex-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_secret
+      # Values come from the root .env file (not committed). See .env.example.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: insurex
       MYSQL_USER: insurex_user
-      MYSQL_PASSWORD: insurex_password
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     ports:
       - "3306:3306"
     volumes:
       - insurex_mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_secret"]
+      # $$ makes the shell inside the container read the variable, so the password is not written here.
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -28,8 +30,8 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: dev
-      APP_SECRET: dev-secret-change-in-production
-      DATABASE_URL: "mysql://insurex_user:insurex_password@database:3306/insurex?serverVersion=8.4&charset=utf8mb4"
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
     volumes:
       - ./backend:/var/www/html
     ports:
