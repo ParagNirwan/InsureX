@@ -10,7 +10,8 @@ services:
       MYSQL_USER: insurex_user
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     ports:
-      - "3306:3306"
+      # Only this computer can connect, not other devices on the network.
+      - "127.0.0.1:3306:3306"
     volumes:
       - insurex_mysql_data:/var/lib/mysql
     healthcheck:
