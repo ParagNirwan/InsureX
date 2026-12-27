@@ -1,6 +1,6 @@
-# InsureX: Simple Plan for Jan 7
+# InsureX: Simple Plan for Jan 11
 
-**Goal:** On Jan 7 you can build a small feature in PHP + Symfony + MySQL + React in 4 hours.
+**Goal:** On Jan 11 you can build a small feature in PHP + Symfony + MySQL + React in 4 hours.
 InsureX is your practice project. It does not need to be finished. It needs to make you fast.
 
 ## Rules for the next 20 days
@@ -9,10 +9,10 @@ InsureX is your practice project. It does not need to be finished. It needs to m
 - Use plain Symfony folders: `Controller`, `Entity`, `Repository`, `Service`, `Dto`. No DDD layers yet.
 - One language only: German (`de-DE`). Use `Intl.NumberFormat('de-DE', ...)` in React for prices. No translation tables.
 - Simple pricing: one function with a few rules. No pricing strategies.
-- No login, no accounts, no caching, no CI. These come after Jan 7.
+- No login, no accounts, no caching, no CI. These come after Jan 11.
 - Commit small and often, with clear messages.
 
-## What InsureX must do by Jan 7
+## What InsureX must do by Jan 11
 
 1. A form: car brand, car year, driver age, postcode, deductible.
 2. Submit the form to the API. The API returns a list of fictional tariffs with a price.
@@ -45,8 +45,12 @@ That is all.
 | **Sun 3 Jan** | **Mock task 2 (4 hours).** New idea from scratch with the template. Example: "A small app to list and filter used cars with a price range." | |
 | **Mon 4 Jan** | Review mock 2. Practice explaining your code out loud in English (5 minutes). | |
 | **Tue 5 Jan** | **Mock task 3 (4 hours).** Example: "Add favourites: save a tariff and show a favourites page." Write a short README with trade-offs at the end. | |
-| **Wed 6 Jan** | Light day. Read your cheat sheet. Check laptop, Docker, IDE, internet. Sleep early. | Everything is ready. |
-| **Thu 7 Jan** | **Probearbeitstag.** | |
+| **Wed 6 Jan** | Review mock 3. Practise Mac shortcuts and the Option-key symbols (`[ ] { } \| \ @`). | You can type a PHP class at normal speed with a Mac keymap. |
+| **Thu 7 Jan** | **Mock task 4 (4 hours).** Add a feature to a Symfony codebase you did not write (or to InsureX). Read it first: `debug:router`, entities, tests. Example: "Add a Hausrat quote: living space, postcode zone, deductible." | You found your way in under 20 minutes. |
+| **Fri 8 Jan** | Review mock 4. Fix the slow spots. Explain your code out loud in English (5 minutes). | |
+| **Sat 9 Jan** | Short: repeat your weakest area for 2 hours at most. Then rest. | |
+| **Sun 10 Jan** | Light day. Read your cheat sheet. Sleep early. | Everything is ready. |
+| **Mon 11 Jan** | **Probearbeitstag.** (CHECK24 provides a MacBook.) | |
 
 ## On the day (checklist)
 
@@ -70,6 +74,6 @@ php bin/console cache:clear
 php bin/phpunit
 ```
 
-## After Jan 7 (keep for later)
+## After Jan 11 (keep for later)
 
 From your full plan: DDD layers, more languages (i18n), accounts and login, simulated applications, caching, CI, logging, translation coverage. Your full plan stays useful for talking points.
