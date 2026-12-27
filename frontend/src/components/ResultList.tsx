@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { QuoteResult } from '../types';
 
 interface ResultListProps {
@@ -13,8 +14,11 @@ export function ResultList({ results }: ResultListProps) {
     <ul>
       {results?.map((res) => (
         <li key={res.id}>
-          {res.provider}'s {res.name} @ {eur.format(res.price / 100)}.
-          Deductible: {eur.format(res.deductible)}
+          <Link to={`/tariffs/${res.id}`}>
+            
+            {res.provider}'s {res.name} @ {eur.format(res.price / 100)}.
+            Deductible: {eur.format(res.deductible)}
+          </Link>
         </li>
       ))}
     </ul>

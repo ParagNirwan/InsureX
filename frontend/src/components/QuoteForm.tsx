@@ -3,12 +3,17 @@ import { ResultList } from './ResultList';
 import type {
   Deductible,
   QuoteRequest,
-  QuoteResponse,
   QuoteResult,
+  QuoteResponse,
   SortBy,
 } from '../types';
 
-export function QuoteForm() {
+interface QuoteFormProps {
+  responseData: QuoteResponse | null;
+  setResponseData: (data: QuoteResponse | null) => void;
+}
+
+export function QuoteForm({responseData, setResponseData}:QuoteFormProps) {
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest>({
     carBrand: '',
     carYear: 2000,
@@ -18,7 +23,7 @@ export function QuoteForm() {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [responseData, setResponseData] = useState<QuoteResponse | null>(null);
+  
   const [sortBy, setSortBy] = useState<SortBy>('ASC_price');
   const [filter, setFilter] = useState<string>('All');
   const filteredResult = responseData
@@ -31,7 +36,7 @@ export function QuoteForm() {
     <>
       {loading && (
         <div>
-          <h1>Loading...</h1>
+          <h1>Creating Quotations Please Wait...</h1>
         </div>
       )}
 
