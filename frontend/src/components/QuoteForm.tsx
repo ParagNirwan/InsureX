@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ResultList } from './ResultList';
 import type {
   Deductible,
   QuoteRequest,
@@ -6,10 +7,7 @@ import type {
   QuoteResult,
   SortBy,
 } from '../types';
-const eur = new Intl.NumberFormat('de-DE', {
-  style: 'currency',
-  currency: 'EUR',
-});
+
 export function QuoteForm() {
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest>({
     carBrand: '',
@@ -162,15 +160,7 @@ export function QuoteForm() {
             </select>
           </div>
           <br />
-
-          <ul>
-            {sortedResults?.map((res) => (
-              <li key={res.id}>
-                {res.provider}'s {res.name} @ {eur.format(res.price / 100)}.
-                Deductible: {eur.format(res.deductible)}
-              </li>
-            ))}
-          </ul>
+          <ResultList results={sortedResults} />
         </>
       )}
     </>
