@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import type { Deductible, QuoteRequest, QuoteResponse } from '../types';
+import type {
+  Deductible,
+  QuoteRequest,
+  QuoteResponse,
+  QuoteResult,
+  SortBy,
+} from '../types';
 const eur = new Intl.NumberFormat('de-DE', {
   style: 'currency',
   currency: 'EUR',
@@ -14,8 +20,11 @@ export function QuoteForm() {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<QuoteResponse | null>(null);
-
+  const [responseData, setResponseData] = useState<QuoteResponse | null>(null);
+  const [sortBy, setSortBy] = useState<SortBy>('ASC_price');
+  const sortedResults = responseData
+    ? updateSortList(sortBy, responseData?.results)
+    : [];
   return (
     <>
       {loading && (
@@ -114,15 +123,36 @@ export function QuoteForm() {
         {error && <p style={{ color: 'red' }}>{error}</p>}
       </form>
       <br />
-      {result !== null && (
-        <ul>
-          {result.results.map((res) => (
-            <li key={res.id}>
-              {res.provider}'s {res.name} @ {eur.format(res.price / 100)}.
-              Deductible: {eur.format(res.deductible)}
-            </li>
-          ))}
-        </ul>
+
+      {responseData !== null && (
+        <>
+          <div>
+            <label htmlFor="sort">Sort By:</label>
+            <select
+              id="sort"
+              name="sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortBy)}
+            >
+              <option value="ASC_price">Low to High (Price)</option>
+              <option value="DSC_price">High to Low (Price)</option>
+              <option value="ASC_deductibles">Low to High (Deductibles)</option>
+              <option value="DSC_deductibles">High to Low (Deductibles)</option>
+              <option value="ASC_provider">Low to High (Provider)</option>
+              <option value="DSC_provider">High to Low (Provider)</option>
+            </select>
+          </div>
+          <br />
+
+          <ul>
+            {sortedResults?.map((res) => (
+              <li key={res.id}>
+                {res.provider}'s {res.name} @ {eur.format(res.price / 100)}.
+                Deductible: {eur.format(res.deductible)}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
@@ -132,7 +162,7 @@ export function QuoteForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setResult(null);
+    setResponseData(null);
 
     try {
       const response = await fetch('http://localhost:8000/api/quotes', {
@@ -145,7 +175,7 @@ export function QuoteForm() {
       });
       const data = await response.json();
       if (response.ok) {
-        setResult(data);
+        setResponseData(data);
       } else {
         setError(data?.detail);
       }
@@ -154,5 +184,43 @@ export function QuoteForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  //Sort Function
+  function updateSortList(sortBy: SortBy, results: Array<QuoteResult>) {
+    const sortedResults = [...results];
+    const [order, field] = sortBy.split('_');
+
+    if (order === 'ASC') {
+      if (field === 'price') {
+        sortedResults.sort((a, b) => {
+          return a.price - b.price;
+        });
+      } else if (field === 'provider') {
+        sortedResults.sort((a, b) => {
+          return a.provider.localeCompare(b.provider);
+        });
+      } else if (field === 'deductibles') {
+        sortedResults.sort((a, b) => {
+          return a.deductible - b.deductible;
+        });
+      }
+    } else {
+      if (field === 'price') {
+        sortedResults.sort((a, b) => {
+          return b.price - a.price;
+        });
+      } else if (field === 'provider') {
+        sortedResults.sort((a, b) => {
+          return b.provider.localeCompare(a.provider);
+        });
+      } else if (field === 'deductibles') {
+        sortedResults.sort((a, b) => {
+          return b.deductible - a.deductible;
+        });
+      }
+    }
+
+    return sortedResults;
   }
 }

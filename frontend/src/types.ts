@@ -21,6 +21,7 @@ export interface QuoteResponse{
     "quoteId":number,
     "results":QuoteResult[]
 }
+export type SortBy = "ASC_price"|"DSC_price"|"ASC_deductibles"|"DSC_deductibles"|"ASC_provider"|"DSC_provider"; 
 
 /*
 {
