@@ -22,8 +22,12 @@ export function QuoteForm() {
   const [error, setError] = useState<string | null>(null);
   const [responseData, setResponseData] = useState<QuoteResponse | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>('ASC_price');
+  const [filter, setFilter] = useState<string>('All');
+  const filteredResult = responseData
+    ? applyFilter(filter, responseData?.results)
+    : [];
   const sortedResults = responseData
-    ? updateSortList(sortBy, responseData?.results)
+    ? updateSortList(sortBy, filteredResult)
     : [];
   return (
     <>
@@ -141,6 +145,21 @@ export function QuoteForm() {
               <option value="ASC_provider">Low to High (Provider)</option>
               <option value="DSC_provider">High to Low (Provider)</option>
             </select>
+            &nbsp;
+            <label htmlFor="filter">Deductible:</label>
+            <select
+              id="filter"
+              name="filter"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="All">All</option>
+              <option value="Zero">0</option>
+              <option value="Min">150</option>
+              <option value="LowerMid">300</option>
+              <option value="UpperMid">500</option>
+              <option value="Max">1000</option>
+            </select>
           </div>
           <br />
 
@@ -222,5 +241,43 @@ export function QuoteForm() {
     }
 
     return sortedResults;
+  }
+
+  function applyFilter(filter: string, results: QuoteResult[]) {
+    const filteredArray: QuoteResult[] = [];
+    if (filter === 'All') {
+      return results;
+    } else if (filter === 'Zero') {
+      results.forEach((element) => {
+        if (element.deductible === 0) {
+          filteredArray.push(element);
+        }
+      });
+    } else if (filter === 'Min') {
+      results.forEach((element) => {
+        if (element.deductible === 150) {
+          filteredArray.push(element);
+        }
+      });
+    } else if (filter === 'LowerMid') {
+      results.forEach((element) => {
+        if (element.deductible === 300) {
+          filteredArray.push(element);
+        }
+      });
+    } else if (filter === 'UpperMid') {
+      results.forEach((element) => {
+        if (element.deductible === 500) {
+          filteredArray.push(element);
+        }
+      });
+    } else {
+      results.forEach((element) => {
+        if (element.deductible === 1000) {
+          filteredArray.push(element);
+        }
+      });
+    }
+    return filteredArray;
   }
 }
