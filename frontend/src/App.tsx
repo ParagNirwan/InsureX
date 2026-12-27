@@ -12,7 +12,7 @@ function App() {
       <Routes>
         <Route path="/" element={<QuoteForm responseData={responseData} setResponseData={setResponseData}/>}/>
 
-        <Route path="/tariffs/:id" element={<TariffDetail/>}/>
+        <Route path="/tariffs/:id" element={<TariffDetail results={(responseData ? responseData?.results : [])}/>} />
       </Routes>
     </>
   );
