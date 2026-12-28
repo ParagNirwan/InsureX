@@ -13,7 +13,7 @@ final class CreateContractRequest{
         public readonly ?string $email,
         #[Assert\Positive]
         public readonly int $quoteResultId,
-        #[Assert\Choice([12, 4, 1])]
+        #[Assert\Choice(choices: [12, 4, 1])]
         public readonly int $paymentInterval
     ){}
 }
