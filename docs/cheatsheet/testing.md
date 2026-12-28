@@ -21,6 +21,23 @@ An HTML error page: the real message is in the first line, `<!-- ... (500 Intern
 
 Without `Content-Type: application/json`, `#[MapRequestPayload]` cannot read the body and the request fails (415 Unsupported Media Type).
 
+### POST from the Chrome console
+
+The address bar sends only GET. For POST: open a tab on `localhost:8000` (otherwise CORS blocks it), press F12, go to Console:
+
+```js
+fetch('http://localhost:8000/api/contracts', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ quoteResultId: 1, paymentInterval: 12, firstName: 'Anna', phone: '15112345678' })
+}).then(async r => console.log(r.status, await r.text()))   // status + raw body, works for JSON and HTML
+```
+
+- Use `r.text()`, not `r.json()`. A 500 is an HTML page, and `r.json()` then fails with "Unexpected token '<'".
+- Only the error title of a 500: `.then(r => r.text()).then(t => console.log(t.match(/<title>([\s\S]*?)<\/title>/)[1]))`
+- Full error: Network tab -> click the request -> Response.
+- No `var/log/dev.log` in this setup: the error is only in the response.
+
 ## PHPUnit
 
 ```bash
