@@ -6,7 +6,6 @@ use App\Dto\QuoteRequest;
 use App\Entity\Tariff;
 use App\Enum\Deductible;
 use App\Service\PriceCalculator;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PriceCalculatorTest extends TestCase
