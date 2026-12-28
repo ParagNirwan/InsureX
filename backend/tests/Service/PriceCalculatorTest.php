@@ -45,7 +45,7 @@ final class PriceCalculatorTest extends TestCase
             deductible: Deductible::UpperMid,
         );
 
-        $price = (new PriceCalculator())->calculatePrice($request, $tariff);
+        $price = new PriceCalculator()->calculatePrice($request, $tariff);
 
         $this->assertSame($expected, $price);
     }

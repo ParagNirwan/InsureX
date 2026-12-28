@@ -7,6 +7,9 @@ use App\Enum\PaymentInterval;
 
 class InstallmentPlanner
 {
+    /**
+     * @throws \DateMalformedStringException
+     */
     public function calculateInstallments(int $yearlyPremiumCents, PaymentInterval $interval, \DateTime $start): array
     {
         $baseAmount = intdiv($yearlyPremiumCents, $interval->value);
