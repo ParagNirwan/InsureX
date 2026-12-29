@@ -10,6 +10,7 @@ use App\Entity\QuoteResult;
 use App\Entity\Tariff;
 use App\Enum\Status;
 use App\Exception\ContingentExhaustedException;
+use App\Exception\WithdrawalNotAllowedException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Enum\PaymentInterval;
@@ -123,6 +124,48 @@ readonly class ContractService
 
             // When this function ends, Doctrine saves everything (flush) and commits.
             // The locks from steps 2 and 4 are released, and the next waiting request can continue.
+            return $contract;
+        });
+    }
+
+    public function withdraw(string $contractNumber): Contract
+    {
+
+        return $this->em->wrapInTransaction(function (EntityManagerInterface $entityManager) use ($contractNumber) {
+
+
+            // 1. load the contract by its number, WITH a lock (DQL, as for the sequence)
+            $contract = $entityManager->createQuery('SELECT c FROM App\Entity\Contract c WHERE c.ContractNumber = :number')
+                ->setParameter('number', $contractNumber)
+                ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                ->getOneOrNullResult();
+
+
+            // 2. throw Exceptions based on situation
+            if ($contract === null) {
+                throw new NotFoundHttpException("Contract $contractNumber not found");
+            }
+            if ($contract->getStatus() === Status::WIDERRUFEN) {
+                throw new WithdrawalNotAllowedException("Contract Number $contractNumber is already withdrawn");
+            }
+            $deadline = (clone $contract->getCreatedAt())->modify('+14 days');
+            if (new \DateTime() > $deadline) {
+                throw new WithdrawalNotAllowedException("Withdrawal period for $contractNumber has ended");
+            }
+
+            //3. Withdrawal
+            $contract->setStatus(Status::WIDERRUFEN);
+            foreach ($contract->getInstallment() as $installment) {
+                if (!$installment->isPaid()) {
+                    $entityManager->remove($installment);
+                }
+            }
+
+            //give the slot back to the tariff. Load the tariff with a lock, because a parallel sign() could be changing the contingent at that moment:
+            $tariff = $entityManager->find(Tariff::class, $contract->getTariff()->getId(), LockMode::PESSIMISTIC_WRITE);
+            if ($tariff->getRemainingContingent() !== null) {
+                $tariff->setRemainingContingent($tariff->getRemainingContingent() + 1);
+            }
             return $contract;
         });
     }

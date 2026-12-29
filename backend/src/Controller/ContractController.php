@@ -7,6 +7,7 @@ use App\Dto\CreateContractRequest;
 use App\Entity\Contract;
 use App\Entity\Installment;
 use App\Exception\ContingentExhaustedException;
+use App\Exception\WithdrawalNotAllowedException;
 use App\Repository\ContractRepository;
 use App\Service\ContractService;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,4 +65,21 @@ final class ContractController extends AbstractController
             ], $contract->getInstallment()->toArray()),
         ]);
     }
+
+
+    #[Route('/api/contracts/withdraw/{contractNumber}', name: 'withdrawContract', methods: ['POST'])]
+    public function withdrawContract(ContractService $contractService, string $contractNumber): JsonResponse
+    {
+        try {
+            $contract = $contractService->withdraw($contractNumber);
+        } catch (WithdrawalNotAllowedException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 409);
+        }
+        return $this->json([
+            'contractNumber' => $contract->getContractNumber(),
+            'status' => $contract->getStatus()->value,
+        ]);
+    }
+
+
 }

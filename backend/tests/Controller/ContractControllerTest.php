@@ -66,7 +66,7 @@ final class ContractControllerTest extends WebTestCase
             'paymentInterval' => 12,
             'firstName' => 'Parag',
             'lastName' => 'Nirwan',
-            'phone' => '17635320923',
+            'phone' => '1234567890',
             'email' => 'pn@mail.com',
         ]));
 
