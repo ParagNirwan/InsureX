@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { QuoteResponse } from './types';
 import { QuoteForm } from './components/QuoteForm';
 import { TariffDetail } from './components/TariffDetail';
+import { ContractDetail } from './components/ContractDetail';
 function App() {
   const [responseData, setResponseData] = useState<QuoteResponse | null>(null);
   return (
@@ -13,6 +14,7 @@ function App() {
         <Route path="/" element={<QuoteForm responseData={responseData} setResponseData={setResponseData}/>}/>
 
         <Route path="/tariffs/:id" element={<TariffDetail results={(responseData ? responseData?.results : [])}/>} />
+        <Route path="/contracts/:contractNumber" element={<ContractDetail />} />
       </Routes>
     </>
   );

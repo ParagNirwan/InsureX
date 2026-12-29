@@ -15,6 +15,7 @@ export interface QuoteResult {
     "basePrice":number,
     "deductible" : Deductible,
     "price":number
+    "quoteResultId":number
 }
 
 export interface QuoteResponse{
@@ -34,71 +35,37 @@ export type SortBy = "ASC_price"|"DSC_price"|"ASC_deductibles"|"DSC_deductibles"
             "basePrice": 19900,
             "deductible": 1000,
             "price": 16417.5
-        },
-        {
-            "id": 24,
-            "name": "Aktiv",
-            "provider": "DEVK",
-            "basePrice": 22900,
-            "deductible": 500,
-            "price": 20152
-        },
-        {
-            "id": 21,
-            "name": "Classic",
-            "provider": "HUK",
-            "basePrice": 24900,
-            "deductible": 500,
-            "price": 21912
-        },
-        {
-            "id": 22,
-            "name": "Plus",
-            "provider": "HUK",
-            "basePrice": 28900,
-            "deductible": 300,
-            "price": 28611
-        },
-        {
-            "id": 25,
-            "name": "Komfort",
-            "provider": "DEVK",
-            "basePrice": 27900,
-            "deductible": 150,
-            "price": 29155.5
-        },
-        {
-            "id": 19,
-            "name": "Komfort",
-            "provider": "Allianz",
-            "basePrice": 34900,
-            "deductible": 300,
-            "price": 34551
-        },
-        {
-            "id": 18,
-            "name": "Basis",
-            "provider": "Allianz",
-            "basePrice": 31900,
-            "deductible": 0,
-            "price": 35090
-        },
-        {
-            "id": 26,
-            "name": "Diskomfort",
-            "provider": "DEVK",
-            "basePrice": 37900,
-            "deductible": 300,
-            "price": 37521
-        },
-        {
-            "id": 20,
-            "name": "Premium",
-            "provider": "Allianz",
-            "basePrice": 42900,
-            "deductible": 150,
-            "price": 44830.5
         }
     ]
 }
 */
+
+export interface contractFormData{
+    "firstName":string,
+    "lastName":string,
+    "phone":string,
+    "email":string,
+    'quoteResultId':number,
+    "paymentInterval": 1 | 4 | 12;
+}
+
+export interface contractSuccessData{
+    'contractNumber':string,
+    'yearlyPremium':number,
+    'status': contractStatus
+}
+export type contractStatus = "Active" |"Inactive";
+export interface Installment {
+  amountCents: number;
+  dueDate: string;        // JSON has no date type, "2027-01-28" arrives as a string
+  paid: boolean;
+}
+
+export interface ContractDetailData {
+  contractNumber: string;
+  yearlyPremium: number;
+  status: string;
+  paymentInterval: 1 | 4 | 12;
+  createdAt: string;
+  installments: Installment[];
+}

@@ -1,5 +1,6 @@
 import type { QuoteResult } from '../types';
 import { Link, useParams } from 'react-router';
+import { ContractForm } from './ContractForm';
 const eur = new Intl.NumberFormat('de-DE', {
   style: 'currency',
   currency: 'EUR',
@@ -14,8 +15,7 @@ export function TariffDetail({ results }: TariffDetailsProps) {
   });
   return (
     <>
-      <h2>Tariff Details</h2>
-      <h6>ID:{id}</h6>
+      <h2>Tariff Details: {tariffDetail?.provider}</h2>
       {tariffDetail ? (
         <>
           {tariffDetail.provider}'s {tariffDetail.name} @{' '}
@@ -26,8 +26,24 @@ export function TariffDetail({ results }: TariffDetailsProps) {
         <>Error: 404: Tariff not found </>
       )}
       <br />
+      {tariffDetail ? (
+        <>
+          {tariffDetail.provider}'s {tariffDetail.name} ...
+          <ContractForm quoteResultId={tariffDetail.quoteResultId} />
+        </>
+      ) : (
+        <button>
+          <Link to={`/buyTariff`} style={{ textDecoration: 'none' }}>
+            Buy this Tariff
+          </Link>
+        </button>
+      )}
+
+      <br />
       <button>
-        <Link to="/" style={{textDecoration:"none"}}>Back</Link>
+        <Link to="/" style={{ textDecoration: 'none' }}>
+          Back
+        </Link>
       </button>
     </>
   );

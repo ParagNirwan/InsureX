@@ -76,6 +76,7 @@ final class QuoteController extends AbstractController
                 'basePrice' => $result->getTariff()->getBasePrice(),
                 'deductible' => $result->getTariff()->getDeductible()->value,
                 'price' => $result->getPrice(),
+                'quoteResultId' => $result->getId(),
             ];
         }
 

@@ -20,31 +20,42 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 final class ContractController extends AbstractController
 {
-
-
     #[Route('/api/contracts', name: 'contracts', methods: ['POST'])]
-    public function createContracts(#[MapRequestPayload] CreateContractRequest $request, ContractService $service): JsonResponse
-    {
-
+    public function createContracts(
+        #[MapRequestPayload] CreateContractRequest $request,
+        ContractService $service,
+    ): JsonResponse {
         try {
             $contract = $service->sign($request);
         } catch (ContingentExhaustedException) {
-            return new JsonResponse(['error' => 'Tariff contingent exhausted'], 409);
+            return new JsonResponse(
+                ['error' => 'Tariff contingent exhausted'],
+                409,
+            );
         }
 
-
-        return new JsonResponse([
-            'contractNumber' => $contract->getContractNumber(),
-            'yearlyPremium' => $contract->getYearlyPremium(),
-            'status' => $contract->getStatus()->value
-
-        ], 201);
+        return new JsonResponse(
+            [
+                'contractNumber' => $contract->getContractNumber(),
+                'yearlyPremium' => $contract->getYearlyPremium(),
+                'status' => $contract->getStatus()->value,
+            ],
+            201,
+        );
     }
 
-    #[Route('/api/contracts/{contractNumber}', name: 'findContractById', methods: ['GET'])]
-    public function findContractById(ContractRepository $contractRepository, string $contractNumber): JsonResponse
-    {
-        $contract = $contractRepository->findOneBy(['ContractNumber' => $contractNumber]);
+    #[Route(
+        '/api/contracts/{contractNumber}',
+        name: 'findContractById',
+        methods: ['GET'],
+    )]
+    public function findContractById(
+        ContractRepository $contractRepository,
+        string $contractNumber,
+    ): JsonResponse {
+        $contract = $contractRepository->findOneBy([
+            'ContractNumber' => $contractNumber,
+        ]);
         if ($contract === null) {
             return new JsonResponse(['error' => 'Contract Not Found'], 404);
         }
@@ -58,18 +69,26 @@ final class ContractController extends AbstractController
             'paymentInterval' => $contract->getPaymentInterval()->value,
             'createdAt' => $contract->getCreatedAt()->format('Y-m-d'),
             // getInstallment() is a Doctrine Collection, toArray() makes it a PHP array for array_map.
-            'installments' => array_map(fn(Installment $installment) => [
-                'amountCents' => $installment->getAmountCents(),
-                'dueDate' => $installment->getDueDate()->format('Y-m-d'),
-                'paid' => $installment->isPaid(),
-            ], $contract->getInstallment()->toArray()),
+            'installments' => array_map(
+                fn(Installment $installment) => [
+                    'amountCents' => $installment->getAmountCents(),
+                    'dueDate' => $installment->getDueDate()->format('Y-m-d'),
+                    'paid' => $installment->isPaid(),
+                ],
+                $contract->getInstallment()->toArray(),
+            ),
         ]);
     }
 
-
-    #[Route('/api/contracts/withdraw/{contractNumber}', name: 'withdrawContract', methods: ['POST'])]
-    public function withdrawContract(ContractService $contractService, string $contractNumber): JsonResponse
-    {
+    #[Route(
+        '/api/contracts/withdraw/{contractNumber}',
+        name: 'withdrawContract',
+        methods: ['POST'],
+    )]
+    public function withdrawContract(
+        ContractService $contractService,
+        string $contractNumber,
+    ): JsonResponse {
         try {
             $contract = $contractService->withdraw($contractNumber);
         } catch (WithdrawalNotAllowedException $e) {
@@ -80,6 +99,4 @@ final class ContractController extends AbstractController
             'status' => $contract->getStatus()->value,
         ]);
     }
-
-
 }
