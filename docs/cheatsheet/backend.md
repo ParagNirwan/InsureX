@@ -32,7 +32,7 @@ class Tariff
 private Collection $tariffs;   // = new ArrayCollection() in __construct
 ```
 
-Saving: `$em->persist($obj);` then `$em->flush();` (flush = actually runs the SQL).
+Saving: `$entityManager->persist($obj);` then `$entityManager->flush();` (flush = actually runs the SQL).
 
 ### Picking field types in `make:entity`
 
@@ -134,7 +134,7 @@ A plain class in `src/Service/`. Symfony injects what the constructor asks for (
 readonly class ContractService
 {
     public function __construct(
-        private EntityManagerInterface $em,     // use Doctrine\ORM\EntityManagerInterface;
+        private EntityManagerInterface $entityManager,     // use Doctrine\ORM\EntityManagerInterface;
         private InstallmentPlanner $planner,    // same namespace, no use line needed
     ) {}
 }
@@ -147,9 +147,9 @@ In the controller, ask for it as an argument: `public function create(ContractSe
 ```php
 use Doctrine\DBAL\LockMode;
 
-return $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($request) {
+return $this->entityManager->wrapInTransaction(function (EntityManagerInterface $entityManager) use ($request) {
     // 1. load + lock the row that many requests fight over
-    $tariff = $em->find(Tariff::class, $id, LockMode::PESSIMISTIC_WRITE);   // SELECT ... FOR UPDATE
+    $tariff = $entityManager->find(Tariff::class, $id, LockMode::PESSIMISTIC_WRITE);   // SELECT ... FOR UPDATE
 
     // 2. check -> throw = ROLLBACK of everything
     if ($tariff->getRemainingContingent() !== null && $tariff->getRemainingContingent() <= 0) {
@@ -157,7 +157,7 @@ return $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($
     }
 
     // 3. lock by something other than id -> DQL query
-    $sequence = $em->createQuery('SELECT s FROM App\Entity\ContractNumberSequence s WHERE s.Year = :year')
+    $sequence = $entityManager->createQuery('SELECT s FROM App\Entity\ContractNumberSequence s WHERE s.Year = :year')
         ->setParameter('year', $year)
         ->setLockMode(LockMode::PESSIMISTIC_WRITE)
         ->getOneOrNullResult();
@@ -182,7 +182,7 @@ A table with one row per year (`year` UNIQUE, `lastNumber`). Lock the row, add 1
 ```php
 if ($sequence === null) {               // first contract of the year
     $sequence = (new ContractNumberSequence())->setYear($year)->setLastNumber(0);
-    $em->persist($sequence);
+    $entityManager->persist($sequence);
 }
 $sequence->setLastNumber($sequence->getLastNumber() + 1);
 $number = sprintf('IX-%d-%06d', $year, $sequence->getLastNumber());   // %06d: 42 -> 000042
@@ -226,7 +226,7 @@ return new JsonResponse(['contractNumber' => $contract->getContractNumber()], 20
 | `$date->modify(...)` on a shared `\DateTime` | `clone $date` per object | `\DateTime` changes itself, so all objects end up with the last date. |
 | `new Foo->bar()` | `(new Foo())->bar()` (PHP 8.4+: `new Foo()->bar()`) | |
 | `->setA(1); ->setB(2);` | `->setA(1)->setB(2);` | Only the last call in a chain ends with `;`. |
-| `$em->find(...)` inside `if (...)` only | `$x = $em->find(...); if (!$x) ...` | Store it, you need it later. |
+| `$entityManager->find(...)` inside `if (...)` only | `$x = $entityManager->find(...); if (!$x) ...` | Store it, you need it later. |
 | `try { find() } catch` for "not found" | `if ($x === null)` | `find()` returns null, it does not throw. |
 
 ## Money: float price -> cents
