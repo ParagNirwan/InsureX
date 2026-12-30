@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,12 +22,13 @@ final class QuoteController extends AbstractController
     #[Route('/api/quotes', name: 'app_quotes_create', methods: ['POST'])]
     public function createQuote(
         #[MapRequestPayload] QuoteRequest $quoteDTO,
-        TariffRepository $tariffRepository,
-        PriceCalculator $priceCalculator,
-        EntityManagerInterface $entityManagerInterface,
-        QuoteResultRepository $quoteResultRepository,
-        #[MapQueryParameter] ?Deductible $deductible = null,
-    ): JsonResponse {
+        TariffRepository                  $tariffRepository,
+        PriceCalculator                   $priceCalculator,
+        EntityManagerInterface            $entityManagerInterface,
+        QuoteResultRepository             $quoteResultRepository,
+        #[MapQueryParameter] ?Deductible  $deductible = null,
+    ): JsonResponse
+    {
         // Step 1: Build a Quote entity from the validated form data (the DTO).
         $quote = new Quote();
         $quote->setCarBrand($quoteDTO->carBrand);
@@ -58,7 +60,7 @@ final class QuoteController extends AbstractController
 
             $entityManagerInterface->persist($result);
         }
-        // Step 5: flush() once. This sends all INSERTs to MySQL.
+        // Step 5: flush() once. This sends all INSERTS to MySQL.
         $entityManagerInterface->flush();
 
         // Step 5b:
