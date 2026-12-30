@@ -48,9 +48,16 @@ class Contract
     #[ORM\Column]
     private ?\DateTime $createdAt = null;
 
+    /**
+     * @var Collection<int, Claim>
+     */
+    #[ORM\OneToMany(targetEntity: Claim::class, mappedBy: 'contract')]
+    private Collection $claims;
+
     public function __construct()
     {
         $this->Installment = new ArrayCollection();
+        $this->claims = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -168,6 +175,36 @@ class Contract
     public function setCreatedAt(\DateTime $createdAt): static
     {
         $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Claim>
+     */
+    public function getClaims(): Collection
+    {
+        return $this->claims;
+    }
+
+    public function addClaim(Claim $claim): static
+    {
+        if (!$this->claims->contains($claim)) {
+            $this->claims->add($claim);
+            $claim->setContract($this);
+        }
+
+        return $this;
+    }
+
+    public function removeClaim(Claim $claim): static
+    {
+        if ($this->claims->removeElement($claim)) {
+            // set the owning side to null (unless already changed)
+            if ($claim->getContract() === $this) {
+                $claim->setContract(null);
+            }
+        }
 
         return $this;
     }
