@@ -11,6 +11,8 @@ export function ReportClaim() {
     damageDate: '',
     description: '',
   });
+  const [error, setError] = useState<string | null>(null);
+
   return (
     <>
       <form id="claimsForm" name="claimsForm">
@@ -85,27 +87,33 @@ export function ReportClaim() {
         </div>
       </form>
       <button onClick={() => submitClaim(claimsFormData)}>Submit Claim</button>
+      {error && <span style={{ color: 'red' }}>{error}</span>}
     </>
   );
 
   async function submitClaim(claimsFormData: claimsForm) {
-    console.log(claimsFormData);
-
-    const response = await fetch('http://localhost:8000/api/claims', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(claimsFormData),
-    });
-    const data = await response.json();
-
-    if (response.ok) {
-      console.log(response);
-      navigate(`/claim/${data.claimId}/status`);
-    } else {
-      console.log(response.status);
+    setError(null);
+    let response;
+    try {
+      response = await fetch('http://localhost:8000/api/claims', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(claimsFormData),
+      });
+      const data = await response?.json();
+      if (response?.ok) {
+        console.log(response);
+        navigate(`/claim/${data.claimId}/status`);
+      } else {
+        setError(
+          data?.message || 'Something went wrong, please try again later',
+        );
+      }
+    } catch (e: any) {
+      setError(e.message);
     }
   }
 }
