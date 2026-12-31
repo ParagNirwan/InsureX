@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import type { ContractDetailData } from '../types';
 
 export function ContractDetail() {
@@ -72,7 +72,13 @@ export function ContractDetail() {
       <p>Yearly premium: {eur.format(contract.yearlyPremium / 100)}</p>
 
       {contract.status === 'Active' && (
-        <button onClick={withdrawRequest}>Withdraw</button>
+        <>
+          <button>
+            <Link to= {`/claim/${contractNumber}`} style={{textDecoration:"none", color:"red"}}> Report Claim</Link>
+          </button>
+          &nbsp;
+          <button onClick={withdrawRequest}>Withdraw</button>
+        </>
       )}
     </>
   );

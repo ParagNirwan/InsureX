@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type {
   contractFormData,
-  contractSuccessData,
+
 } from '../types';
 import { useNavigate } from 'react-router';
 
