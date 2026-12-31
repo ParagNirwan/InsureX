@@ -7,6 +7,7 @@ import { TariffDetail } from './components/TariffDetail';
 import { ContractDetail } from './components/ContractDetail';
 import { ReportClaim } from './components/ReportClaim';
 import { ClaimDetails } from './components/ClaimDetails';
+import { UpdateClaimStatus } from './components/UpdateClaimStatus';
 function App() {
   const [responseData, setResponseData] = useState<QuoteResponse | null>(null);
 
@@ -33,6 +34,7 @@ function App() {
         <Route path="/contracts/:contractNumber" element={<ContractDetail />} />
         <Route path="/claim/:contractNumber" element={<ReportClaim />} />
         <Route path="/claim/:claimId/status" element={<ClaimDetails />} />
+        <Route path="/claim/:claimId/update" element={<UpdateClaimStatus />} />
       </Routes>
     </>
   );

@@ -89,7 +89,7 @@ export function ReportClaim() {
       <button onClick={() => submitClaim(claimsFormData)}>Submit Claim</button>
       {error && <span style={{ color: 'red' }}>{error}</span>}
     </>
-  );
+  ); 
 
   async function submitClaim(claimsFormData: claimsForm) {
     setError(null);
@@ -101,7 +101,11 @@ export function ReportClaim() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify(claimsFormData),
+        // the input is in euros, the backend expects cents
+        body: JSON.stringify({
+          ...claimsFormData,
+          claimedAmountCents: Math.round(claimsFormData.claimedAmountCents * 100),
+        }),
       });
       const data = await response?.json();
       if (response?.ok) {

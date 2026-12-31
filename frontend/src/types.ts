@@ -83,11 +83,16 @@ export const DAMAGE_TYPES = ["Storm", "Fire", "Water", "Burglary"] as const;
 
 export interface claimDetails {
     id: number,
-    status:claimStatus,
+    status: claimStatus,
     claimedAmountCents: number,
     payout: number | null,
     damageType: damageTypes,
     description: string | null,
     damageDate: string
 }
-export type claimStatus = "Reported" | "In Progress" | "Accepted" | "Rejected" 
+export type claimStatus = typeof claimStatusType[number];
+export interface claimStatusInterface {
+    updateStatusTo: claimStatus
+}
+export const claimStatusType = ["Reported", "In Progress", "Accepted", "Rejected"] as const;
+export const updateClaimStatusType = [ "In Progress", "Accepted", "Rejected"] as const;
