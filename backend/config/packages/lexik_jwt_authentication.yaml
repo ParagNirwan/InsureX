@@ -2,3 +2,12 @@ lexik_jwt_authentication:
     secret_key: '%env(resolve:JWT_SECRET_KEY)%'
     public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
     pass_phrase: '%env(JWT_PASSPHRASE)%'
+
+    # The login response sets the token as an HttpOnly cookie, so JavaScript never sees it.
+    # The Authorization header stays enabled (the default) for API clients such as curl.
+    token_extractors:
+        cookie:
+            enabled: true
+            name: BEARER
+    set_cookies:
+        BEARER: ~

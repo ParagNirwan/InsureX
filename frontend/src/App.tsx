@@ -8,6 +8,7 @@ import { ContractDetail } from './components/ContractDetail';
 import { ReportClaim } from './components/ReportClaim';
 import { ClaimDetails } from './components/ClaimDetails';
 import { UpdateClaimStatus } from './components/UpdateClaimStatus';
+import { LoginPage } from './components/LoginPage';
 function App() {
   const [responseData, setResponseData] = useState<QuoteResponse | null>(null);
 
@@ -15,8 +16,9 @@ function App() {
     <>
       <h1>InsureX</h1>
       <Routes>
+        <Route path="/" element={<LoginPage />} />
         <Route
-          path="/"
+          path="/QuoteForm"
           element={
             <QuoteForm
               responseData={responseData}

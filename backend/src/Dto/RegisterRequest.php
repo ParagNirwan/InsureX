@@ -2,7 +2,6 @@
 
 namespace App\Dto;
 
-use PharIo\Manifest\Email;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class RegisterRequest
