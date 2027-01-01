@@ -149,6 +149,117 @@ const sorted = [...filtered].sort((a, b) => a.price - b.price);   // copy first!
 - Strings: `a.provider.localeCompare(b.provider)`.
 - `.filter(callback)` returns a new array, and `.find(callback)` returns one item or `undefined`.
 
+## JSX rules that cost time
+
+```tsx
+{cond && (
+  <>                                  {/* one parent: a Fragment adds no extra DOM */}
+    <button>Report Claim</button>
+    <button>Withdraw</button>
+  </>
+)}
+
+{error ? <p>{error}</p> : !claim ? <p>Loading...</p> : <Details />}   // nest with ( ), never { }
+```
+
+- After `&&` or `?` you need **one** expression, so wrap siblings in `<> </>`.
+- `{ }` opens JavaScript only directly in JSX. Inside JavaScript, a `{` starts an object: group with `( )`.
+- `{ }` takes an expression, not a statement: no `for`, `if` or `try` inside JSX. Use `.map()` and ternaries.
+- Attribute values need `{ }` unless they are a quoted string: `onClick={...}`, not `onClick=...`.
+- Text is literal: `<>error</>` shows the word "error". `<>{error}</>` shows the value.
+
+## Event handlers: pass a function, don't call it
+
+```tsx
+<button onClick={() => save(formData)}>Save</button>    // runs on click
+<button onClick={save(formData)}>Save</button>          // WRONG: runs on every render
+```
+
+`value` is data and `onChange` is the function: `value={state.x} onChange={(e) => ...}`.
+
+## Union types → dropdown
+
+```ts
+export const DAMAGE_TYPES = ['Storm', 'Fire', 'Water', 'Burglary'] as const;  // a real value
+export type DamageType = typeof DAMAGE_TYPES[number];                          // derived type
+```
+
+```tsx
+<select value={form.damageType}
+  onChange={(e) => setForm({ ...form, damageType: e.target.value as DamageType })}>
+  {DAMAGE_TYPES.map((type) => (
+    <option key={type} value={type}>{type}</option>
+  ))}
+</select>
+```
+
+- Types are deleted at runtime, so you can't loop over a type, only over an array.
+- `as const` keeps the exact strings. Without it, the type is just `string`.
+- `.map((item, index) => ...)`: the item comes first.
+
+## Early returns for loading and errors
+
+```tsx
+const [claim, setClaim] = useState<ClaimDetails>();     // starts undefined, not null
+const [error, setError] = useState<string | null>(null);
+
+if (error && !claim) return <p>{error}</p>;   // loading failed
+if (!claim) return <p>Loading...</p>;         // still loading
+return <p>{claim.status}</p>;                 // claim is set here: no ?. needed
+```
+
+- Order matters: check the error first, or a failed load shows "Loading..." forever.
+- Use `!claim`, which catches both `undefined` and `null`.
+- Keep a **separate** state for errors from a later action (e.g. `updateError`), or they hide the page.
+- Narrowing doesn't reach into other functions: in a handler, add `if (!claim) return;`.
+- Use `?.` only where a value can really be missing. Elsewhere it hides bugs.
+
+## Never call a state setter during render
+
+```tsx
+if (error) { setError(error); }   // WRONG: "Too many re-renders"
+```
+
+Call setters only in event handlers, in `useEffect` and in fetch callbacks.
+
+## URL params and navigation
+
+```tsx
+const { contractNumber } = useParams();      // object destructuring { }, not [ ]
+const navigate = useNavigate();              // at the top of the component
+navigate(`/claim/${data.claimId}/status`);   // inside the handler
+```
+
+- Params are `string | undefined`, so add a fallback: `contractNumber ?? ''`.
+- `redirect()` only works in loaders and actions. In components, use `useNavigate`.
+- Template strings: `` `/claim/${id}` ``, with `$` before the `{`.
+
+## fetch details
+
+```ts
+const response = await fetch(url, options);
+const data = await response.json();   // call it: .json() — and only once per response
+```
+
+- Show backend errors with a fallback: `setError(data.message ?? 'Something went wrong')`.
+- Clear old messages at the **start** of the handler: `setError(null); setSuccess(null);`.
+- `catch` without a variable is fine: `catch { setError('Server not reachable'); }`.
+- `catch (e)` is `unknown`, and an `Error` has `.message`, not `.value`.
+- `try` is a statement, not a value. Put the whole flow inside it, not `const x = try ...`.
+
+## Operators
+
+- `a || b`: `b` if `a` is falsy (`0`, `''`, `null`, `undefined`).
+- `a ?? b`: `b` only if `a` is `null` or `undefined`.
+- `a | b` is bitwise OR on numbers, not a fallback.
+- `x / 100 + ' €' || 'pending'` never falls back, because a non-empty string is truthy. Check `x === null` first.
+
+## Number inputs
+
+- Starting state `0` displays "0", and the digits you type get appended. Use `value={state.amount || ''}`.
+- Enter euros, send cents: `Math.round(euros * 100)`. `19.99 * 100` is `1998.9999…`.
+- For decimals, add `step="0.01"`.
+
 ## Money formatting
 
 ```ts
